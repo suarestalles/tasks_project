@@ -4,17 +4,30 @@ import 'package:get/get.dart';
 import 'package:minicurso_secomp_2025/task/controllers/task_form_controller.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
-import 'package:minicurso_secomp_2025/task/pages/task_list.dart';
 import 'package:minicurso_secomp_2025/task/repositories/task_repository.dart';
 
 class TaskForm extends StatefulWidget {
-  const TaskForm({super.key});
+  final int? taskId;
+  const TaskForm({super.key, this.taskId});
 
   @override
   State<TaskForm> createState() => _TaskFormState();
 }
 
+
 class _TaskFormState extends State<TaskForm> {
+
+  @override
+  void initState() {
+    Get.lazyPut(() => TaskFormController());
+    if (widget.taskId != null) {
+      Future.microtask(() {
+        Get.find<TaskFormController>().show(widget.taskId!);
+      });
+    }
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     Get.lazyPut(() => TaskFormController());
@@ -47,6 +60,7 @@ class _TaskFormState extends State<TaskForm> {
                     children: [
                       Text('Descrição'),
                       TextFormField(
+                        canRequestFocus: true,
                         controller: controller.descriptionController,
                       ),
                     ],
@@ -91,11 +105,16 @@ class _TaskFormState extends State<TaskForm> {
                       ),
                       IconButton(
                         onPressed: () async {
-                          await controller.save();
-                          Get.to(() => TaskList());
+                          widget.taskId == null
+                            ? await controller.save()
+                            : await controller.edit(widget.taskId!);
                         },
                         color: Colors.green,
-                        icon: Text('Salvar')
+                        icon: Text(
+                          widget.taskId == null
+                            ? 'Salvar'
+                            : 'Editar'
+                        )
                       ),
                     ],
                   )
